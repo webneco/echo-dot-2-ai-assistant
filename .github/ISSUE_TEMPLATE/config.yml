@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Problem with the unlock (firebreak)
+    url: https://github.com/bboe/firebreak/issues
+    about: The unlock is made by the firebreak project. Read its docs first, then ask there.
+  - name: Problem with the software on the Echo (echo-dot-assist)
+    url: https://github.com/Gamer92000/echo-dot-assist/issues
+    about: The software that runs on the Echo is made by the echo-dot-assist project.

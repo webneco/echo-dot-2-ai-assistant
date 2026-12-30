@@ -1,0 +1,59 @@
+name: Bug
+description: Something in setup.ps1, doctor.ps1 or the guide is wrong.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please look at [Troubleshooting](https://github.com/webneco/echo-dot-2-ai-assistant/blob/main/docs/TROUBLESHOOTING.md) first.
+
+        **Before you send:** leave out your keys, tokens, IP and MAC addresses and your Wi-Fi name. Everybody can read this. The output of the scripts can show addresses, so replace them, for example with ECHO-IP.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where is the bug?
+      options:
+        - setup.ps1
+        - doctor.ps1
+        - The guide (README or Troubleshooting)
+        - The tests
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repeat
+    attributes:
+      label: How can we see it too?
+      description: The command that you ran, and the steps.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: Copy what the script showed, without private data.
+      render: text
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Press the Windows key, type winver and press Enter.
+      placeholder: Windows 11, version and build
+  - type: input
+    id: ha
+    attributes:
+      label: Home Assistant version
+      description: In Home Assistant under Settings > About.
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Private data
+      options:
+        - label: I left out my keys, tokens, addresses and Wi-Fi name.
+          required: true

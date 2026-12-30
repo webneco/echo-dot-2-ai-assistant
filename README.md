@@ -1,18 +1,37 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/banner-dark.svg">
+  <img src="docs/img/banner-light.svg" alt="An old Echo Dot with a blue light ring. Your old Echo Dot 2, now with Gemini and Claude." width="100%">
+</picture>
+
 # Echo Dot 2 AI Assistant
 
-Turn an old Echo Dot 2nd generation (2016, model **RS03QR**) into a voice assistant that runs through your own Home Assistant and answers with Google Gemini or Claude. This guide and its scripts are for **Windows 11**.
+Turn an old **Echo Dot 2nd gen (RS03QR)** into an **Alexa replacement**: a **Home Assistant** voice assistant that answers with **Gemini** or **Claude**, set up from **Windows 11**.
 
-If this helps you bring your old Echo back to life, please give this repo a star. It helps other people find it.
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+[![For Windows 11](https://img.shields.io/badge/for-Windows%2011-0078d4)](#what-you-need)
+[![Device: Echo Dot 2 (RS03QR)](https://img.shields.io/badge/device-Echo%20Dot%202%20%28RS03QR%29-1f6feb)](#check-the-model-number)
+[![Status: beta](https://img.shields.io/badge/status-beta-orange)](#what-is-tested)
+
+<!--
+DEMO: a short video or GIF goes here, in place of this comment.
+How to add it: edit this file on github.com, drag the MP4 or GIF onto this spot, and save.
+-->
+
+- **Out of the drawer.** An Echo that you no longer use becomes useful again.
+- **No soldering.** You need a micro-USB data cable and a Windows 11 PC.
+- **Free to start.** Gemini has a free tier, with limits. Claude is optional and costs money.
+- **Help when it is silent.** `doctor.ps1` looks at your setup and says in plain words what is wrong and how to fix it.
 
 > [!CAUTION]
-> **This can break your Echo for good.** The unlock changes the Echo's own start-up software. If it goes wrong, the Echo may never start again ("bricked"). It ends any warranty and erases everything on the Echo. Use an Echo that you can afford to lose. You do this at your own risk.
+> **This can break your Echo for good ("brick" it).** The unlock changes its start-up software, erases everything on it and ends any warranty. Use only an Echo that you can afford to lose, at your own risk. See [Risks](#risks).
 
-> [!IMPORTANT]
-> **The whole path has not been tested on a fresh device yet.** The fixes in this guide come from setting up one real Echo Dot 2 by hand. The scripts were written afterwards, and they were tested only with a pretend Home Assistant and a dry run. See [What is tested](#what-is-tested).
+> [!NOTE]
+> **Tested on a real Echo Dot 2:** the author took this whole path by hand on Windows 11, from unlock to spoken answers. `setup.ps1` is new and automates most of these steps. The unlock you always do yourself. So far it has run only as a dry run and against a mocked Home Assistant, so [reports are welcome](#what-is-tested).
 
-This project is not affiliated with Amazon, Google, Anthropic or Home Assistant.
+**Start here:** [The short version](#the-short-version) | [Risks](#risks) | [What you need](#what-you-need) | [Run setup.ps1](#run-setupps1) | [Common problems](#common-problems)
 
-## Contents
+<details>
+<summary><b>All chapters</b></summary>
 
 1. [The short version](#the-short-version)
 2. [What you get and how it works](#what-you-get-and-how-it-works)
@@ -39,6 +58,12 @@ This project is not affiliated with Amazon, Google, Anthropic or Home Assistant.
 23. [What is tested](#what-is-tested)
 24. [Credits and licence](#credits-and-licence)
 
+</details>
+
+If this helps you bring your old Echo back to life, please give this repo a star. It helps other people find it.
+
+This project is not affiliated with Amazon, Google, Anthropic or Home Assistant.
+
 ## The short version
 
 1. Turn the Echo over. Go on only if it says **RS03QR**.
@@ -64,27 +89,23 @@ This project is not affiliated with Amazon, Google, Anthropic or Home Assistant.
 
 You say "Alexa" and ask a question. The Echo answers aloud, but Amazon's Alexa service is no longer part of it.
 
-```text
-   You speak
-      |
-      v
- +-----------+   your voice    +----------------------+   your voice    +---------------+
- | Echo      | --------------> | Home Assistant       | --------------> | Google Gemini |
- | Dot 2     |                 | on your Windows PC,  | <-------------- | voice to text |
- |           |                 | inside Docker        |      text       +---------------+
- | hears the |                 |                      |
- | wake word |                 | 1. Can I do this     |   question      +---------------+
- | by itself |                 |    myself (lights,   | --------------> | Claude, or    |
- |           |                 |    time, timers)?    | <-------------- | Gemini        |
- |           |                 | 2. If not, ask the   |    answer       +---------------+
- |           |                 |    AI.               |
- |           |  spoken answer  |                      |   answer text   +---------------+
- |           | <-------------- | 3. Make it speech.   | --------------> | Google        |
- +-----------+                 |                      | <-------------- | Translate     |
-      |                        +----------------------+     speech      +---------------+
-      v
-   You hear the answer
+```mermaid
+flowchart LR
+    you(["You"])
+    echo["<b>Echo Dot 2</b><br>hears the wake word<br>by itself"]
+    ha["<b>Home Assistant</b><br>on your Windows PC,<br>in Docker"]
+    stt["<b>Google Gemini</b><br>voice to text"]
+    ai["<b>Claude or Gemini</b><br>answers the question"]
+    tts["<b>Google Translate</b><br>text to voice"]
+
+    you <-->|"question and<br>spoken answer"| echo
+    echo <-->|"your Wi-Fi"| ha
+    ha <-->|"1. your voice"| stt
+    ha <-->|"2. your question"| ai
+    ha <-->|"3. the answer"| tts
 ```
+
+Home Assistant handles simple things itself, such as the time, timers and your lights. Then step 2 is not needed.
 
 The words you will meet:
 
@@ -199,7 +220,7 @@ firebreak shows what to press. According to its docs, a **green ring** means tha
 
 If you get stuck, ask in the [XDA thread](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-dot-2nd-gen-2016-biscuit.4761416/) or in the firebreak project.
 
-> **Not tested by us on a fresh device:** firebreak followed by echo-dot-assist. firebreak leaves its own version of Amazon's system on the Echo. echo-dot-assist expects another version and installs that one itself. The guide of echo-dot-assist describes the unlock by the XDA thread, not by firebreak. Read both before you start.
+> **The way the author took:** firebreak first, then echo-dot-assist. It worked on a real Echo Dot 2. firebreak leaves its own version of Amazon's system on the Echo. echo-dot-assist expects another version and installs that one itself. Its own guide describes the unlock by the XDA thread, not by firebreak, so read both before you start.
 
 ## Install the Echo software
 
@@ -400,7 +421,7 @@ Checked on **30 December 2026**. Prices change, so look at the official pages. A
 
 Gemini 3.1 Flash-Lite and Claude Haiku 5.5 are the models that Home Assistant 2026.12.4 uses with its recommended settings. Another model has another price.
 
-**The free Gemini limits:** Google does not publish the numbers for this model. You see your own in [AI Studio](https://aistudio.google.com/rate-limit). They count for the whole project, not for each key. The limit per day starts again at midnight Pacific time. When you reach a limit, the Echo cannot understand you until it resets.
+**The free Gemini limits:** Google does not publish the numbers for this model. You see your own in [AI Studio](https://aistudio.google.com/rate-limit). On one free project we saw **15 requests a minute and 500 a day** for Gemini 3.1 Flash-Lite on 30 December 2026. Yours can differ. A spoken question uses about two requests when Gemini also gives the answer: one to understand you and one to answer. The limits count for the whole project, not for each key. The limit per day starts again at midnight Pacific time. When you reach a limit, the Echo cannot understand you until it resets.
 
 ## Privacy
 
@@ -425,12 +446,12 @@ powershell -ExecutionPolicy Bypass -File .\doctor.ps1 -EchoIp ECHO-IP
 
 | What you see | Most likely reason |
 |---|---|
-| It thinks, but never speaks | [The Local network address is not set](docs/TROUBLESHOOTING.md#the-echo-thinks-but-never-speaks) |
-| Red ring after "Alexa" | [The assistant has no speech engines](docs/TROUBLESHOOTING.md#red-ring-right-after-alexa) |
-| Orange spinning ring | [The Echo dropped off the Wi-Fi](docs/TROUBLESHOOTING.md#orange-spinning-ring-and-everything-is-unavailable) |
-| "Unavailable" although it is on the Wi-Fi | [Reload the ESPHome entry](docs/TROUBLESHOOTING.md#unavailable-although-the-echo-is-on-the-wi-fi) |
-| localhost:8123 does not open | [Host networking](docs/TROUBLESHOOTING.md#localhost8123-does-not-open) |
-| Claude knows no news | [Web search is off](docs/TROUBLESHOOTING.md#claude-knows-no-current-news) |
+| It thinks, but never speaks | [The Local network address is not set](docs/TROUBLESHOOTING.md#echo-thinks-but-never-speaks) |
+| Red ring after "Alexa" | [The assistant has no speech engines](docs/TROUBLESHOOTING.md#echo-dot-shows-a-red-ring-right-after-alexa) |
+| Orange spinning ring | [The Echo dropped off the Wi-Fi](docs/TROUBLESHOOTING.md#echo-dot-spinning-orange-ring-in-home-assistant) |
+| "Unavailable" although it is on the Wi-Fi | [Reload the ESPHome entry](docs/TROUBLESHOOTING.md#echo-dot-unavailable-in-home-assistant-although-it-is-on-the-wi-fi) |
+| localhost:8123 does not open | [Host networking](docs/TROUBLESHOOTING.md#home-assistant-in-docker-desktop-localhost8123-not-reachable) |
+| Claude knows no news | [Web search is off](docs/TROUBLESHOOTING.md#claude-in-home-assistant-knows-no-current-news) |
 
 All problems, with cause and fix: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 
@@ -507,12 +528,13 @@ Because it can break the Echo, and because the maker of the unlock method asks t
 
 | Part | State on 30 December 2026 |
 |---|---|
-| The fixes in [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) that say "we saw" | Found on one real Echo Dot 2, set up by hand |
-| `setup.ps1`: the Home Assistant steps | Only with a pretend Home Assistant that follows the source code of version 2026.12.4 |
+| The whole path by hand: factory reset, unlock with firebreak, echo-dot-assist, Home Assistant in Docker, Gemini, Claude with web search | **Works.** The author did it on a real Echo Dot 2 (RS03QR) from Windows 11, and it answers by voice |
+| The fixes in [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) that say "we saw" | Found on that same Echo Dot 2 |
+| `setup.ps1`: the Home Assistant steps | Only with a mocked (pretend) Home Assistant that follows the source code of version 2026.12.4 |
 | `setup.ps1`: tools, network and firewall | Dry run on one Windows 11 PC, and tests with made-up data |
 | `setup.ps1`: installing programs, starting a new container, adding a firewall rule | **Not run for real** |
 | `doctor.ps1` | The checks of the PC on one Windows 11 PC. The checks inside Home Assistant only with the pretend one |
-| Unlock with firebreak, then echo-dot-assist, then `setup.ps1`, on an untouched Echo | **Not tested** |
+| `setup.ps1` from start to end with a real Echo | **Not run yet** |
 | The ways back in [Going back](#going-back) | **Not tested** |
 
 To run the tests yourself. They do not touch your Echo or your Home Assistant:
@@ -521,7 +543,9 @@ To run the tests yourself. They do not touch your Echo or your Home Assistant:
 powershell -ExecutionPolicy Bypass -File .\tests\run-tests.ps1
 ```
 
-If you try the whole path on a fresh Echo Dot 2, please open an issue and tell how it went, good or bad. Leave out your keys, tokens, addresses and Wi-Fi name.
+If you try it, please [open an issue](https://github.com/webneco/echo-dot-2-ai-assistant/issues/new/choose) and tell how it went, good or bad. Leave out your keys, tokens, addresses and Wi-Fi name.
+
+Do you want to help? See [CONTRIBUTING.md](CONTRIBUTING.md). What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Credits and licence
 

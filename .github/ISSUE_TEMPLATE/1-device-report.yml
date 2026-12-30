@@ -1,0 +1,81 @@
+name: It worked / it did not work on my Echo
+description: Tell how it went on your Echo Dot, good or bad. Both help.
+title: "Report: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. A report that it worked helps as much as a report that it did not.
+
+        **Before you send:** leave out your keys, tokens, IP and MAC addresses and your Wi-Fi name. Everybody can read this. Look at screenshots too.
+  - type: dropdown
+    id: result
+    attributes:
+      label: How did it go?
+      options:
+        - It worked, the Echo answers by voice
+        - It worked in part
+        - It did not work
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model of the Echo
+      description: It is on the underside. This project is made for RS03QR.
+      placeholder: RS03QR
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Press the Windows key, type winver and press Enter.
+      placeholder: Windows 11, version and build
+    validations:
+      required: true
+  - type: dropdown
+    id: way
+    attributes:
+      label: How did you do it?
+      options:
+        - With setup.ps1
+        - By hand with the guide
+        - Both
+    validations:
+      required: true
+  - type: dropdown
+    id: step
+    attributes:
+      label: Which step did you reach?
+      options:
+        - Tools
+        - Taking the Echo offline
+        - Unlock with firebreak
+        - Echo software (echo-dot-assist)
+        - Home Assistant in Docker
+        - Network and firewall
+        - Voice assistant in Home Assistant
+        - Everything is finished
+    validations:
+      required: true
+  - type: input
+    id: ring
+    attributes:
+      label: What did the ring show?
+      description: The colour, and if it was still, spinning or dark.
+      placeholder: Orange, spinning
+    validations:
+      required: true
+  - type: textarea
+    id: story
+    attributes:
+      label: What happened?
+      description: What went well, where you got stuck, and what helped. The text of an error message is useful.
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Private data
+      options:
+        - label: I left out my keys, tokens, addresses and Wi-Fi name.
+          required: true

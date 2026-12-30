@@ -11,30 +11,30 @@ Replace the words in capital letters, such as `ECHO-IP` and `YOUR-PC-IP`, with y
 "We saw" means that it happened on a real Echo Dot 2. The rest comes from the docs or the source code of the projects.
 
 **Before the install**
-- [The Echo stays online after you delete its Wi-Fi](#the-echo-stays-online-after-you-delete-its-wi-fi)
-- [firebreak cannot reach the Echo](#firebreak-cannot-reach-the-echo)
-- [The setup of the Echo software asks something unclear](#the-setup-of-the-echo-software-asks-something-unclear)
+- [Echo Dot stays online after deleting its Wi-Fi in the Alexa app](#echo-dot-stays-online-after-deleting-its-wi-fi-in-the-alexa-app)
+- [firebreak cannot reach the Echo Dot on Windows 11](#firebreak-cannot-reach-the-echo-dot-on-windows-11)
+- [echo-dot-assist setup asks for "Settings to start with" or "Fixed address"](#echo-dot-assist-setup-asks-for-settings-to-start-with-or-fixed-address)
 
 **Home Assistant**
-- [localhost:8123 does not open](#localhost8123-does-not-open)
+- [Home Assistant in Docker Desktop: localhost:8123 not reachable](#home-assistant-in-docker-desktop-localhost8123-not-reachable)
 - [Home Assistant opens on the PC but not on the phone](#home-assistant-opens-on-the-pc-but-not-on-the-phone)
 
 **The Echo**
-- [Voice satellite setup fails](#voice-satellite-setup-fails)
-- [The Echo thinks but never speaks](#the-echo-thinks-but-never-speaks)
-- [Red ring right after "Alexa"](#red-ring-right-after-alexa)
-- [Orange spinning ring and everything is unavailable](#orange-spinning-ring-and-everything-is-unavailable)
-- [Unavailable although the Echo is on the Wi-Fi](#unavailable-although-the-echo-is-on-the-wi-fi)
-- [Invalid encryption key](#invalid-encryption-key)
-- [It worked yesterday, and today it is silent](#it-worked-yesterday-and-today-it-is-silent)
+- [Voice satellite setup fails in Home Assistant](#voice-satellite-setup-fails-in-home-assistant)
+- [Echo thinks but never speaks](#echo-thinks-but-never-speaks)
+- [Echo Dot shows a red ring right after "Alexa"](#echo-dot-shows-a-red-ring-right-after-alexa)
+- [Echo Dot spinning orange ring in Home Assistant](#echo-dot-spinning-orange-ring-in-home-assistant)
+- [Echo Dot unavailable in Home Assistant although it is on the Wi-Fi](#echo-dot-unavailable-in-home-assistant-although-it-is-on-the-wi-fi)
+- [Invalid encryption key for the Echo Dot in ESPHome](#invalid-encryption-key-for-the-echo-dot-in-esphome)
+- [Echo Dot worked yesterday and is silent today](#echo-dot-worked-yesterday-and-is-silent-today)
 
 **Gemini and Claude**
-- [You pay for Gemini but have no API key](#you-pay-for-gemini-but-have-no-api-key)
+- [Gemini subscription but no API key](#gemini-subscription-but-no-api-key)
 - [AI Studio says "Failed to create project"](#ai-studio-says-failed-to-create-project)
-- [The assistant is called Gemini but gives simple answers](#the-assistant-is-called-gemini-but-gives-simple-answers)
-- [Claude knows no current news](#claude-knows-no-current-news)
+- [Assistant named Gemini gives only simple answers](#assistant-named-gemini-gives-only-simple-answers)
+- [Claude in Home Assistant knows no current news](#claude-in-home-assistant-knows-no-current-news)
 
-## The Echo stays online after you delete its Wi-Fi
+## Echo Dot stays online after deleting its Wi-Fi in the Alexa app
 
 **Cause:** we saw that deleting the Wi-Fi in the Alexa app does not take the Echo offline. It keeps the Wi-Fi by itself.
 
@@ -42,7 +42,7 @@ Replace the words in capital letters, such as `ECHO-IP` and `YOUR-PC-IP`, with y
 
 This is only for an Echo with Amazon's software. With the new software, hold the button for 10 seconds and never for more than 20.
 
-## firebreak cannot reach the Echo
+## firebreak cannot reach the Echo Dot on Windows 11
 
 **Cause:** usually the cable, the USB port or the drivers. firebreak's docs also say that its USB driver UsbDk is reported broken on Windows 11 25H2, and that Windows on ARM has no fitting drivers.
 
@@ -54,7 +54,7 @@ This is only for an Echo with Amazon's software. With the new software, hold the
 4. Try another PC with Windows 11 23H2, or a PC started from a Linux USB stick.
 5. Read [firebreak's own troubleshooting page](https://github.com/bboe/firebreak/blob/main/docs/troubleshooting.md).
 
-## The setup of the Echo software asks something unclear
+## echo-dot-assist setup asks for "Settings to start with" or "Fixed address"
 
 **What to answer:**
 
@@ -65,7 +65,7 @@ This is only for an Echo with Amazon's software. With the new software, hold the
 
 If it stops, run `scripts/setup.sh biscuit` again in Git Bash. It goes on where it stopped.
 
-## localhost:8123 does not open
+## Home Assistant in Docker Desktop: localhost:8123 not reachable
 
 **Cause 1:** the container uses `--network=host`. We saw that `localhost:8123` is then unreachable with Docker Desktop for Windows. A port mapping worked.
 
@@ -109,11 +109,11 @@ Never run both containers at the same time with the same data.
 4. If your antivirus program has its own firewall, it decides instead of Windows. Allow TCP port 8123 for your home network there.
 5. Check that the phone and the PC are in the same network, not in a guest Wi-Fi.
 
-## Voice satellite setup fails
+## Voice satellite setup fails in Home Assistant
 
 **Cause and fix:** the same as in the next point. Home Assistant gives the Echo an address that it cannot reach.
 
-## The Echo thinks but never speaks
+## Echo thinks but never speaks
 
 **Cause:** we saw this together with a failed voice satellite setup. Home Assistant tells the Echo where to fetch the spoken answer. In Docker it offers the address of its container, which starts with `172.`. Only the PC can reach that address. We had set only the **Internet** address. The **Local network** address was still on **Automatic**.
 
@@ -127,7 +127,7 @@ Or run `setup.ps1 -StartAt assist`, which does the same.
 
 **Still silent?** Open `http://YOUR-PC-IP:8123` on your phone. If it does not open, see [the firewall](#home-assistant-opens-on-the-pc-but-not-on-the-phone). Also check the volume of the Echo.
 
-## Red ring right after "Alexa"
+## Echo Dot shows a red ring right after "Alexa"
 
 **Cause:** we saw this when the assistant in Home Assistant had no speech-to-text and no text-to-speech engine. It could not hear and not speak.
 
@@ -142,7 +142,7 @@ Or run `setup.ps1 -StartAt assist`, which makes a complete assistant.
 
 If the ring is red **all the time**, the microphones are off. Press the microphone button.
 
-## Orange spinning ring and everything is unavailable
+## Echo Dot spinning orange ring in Home Assistant
 
 **Cause:** we saw this when the Echo had dropped off the Wi-Fi. A new Echo that is not yet added to Home Assistant shows the same ring.
 
@@ -163,7 +163,7 @@ The script reads the Wi-Fi name and password from `secrets/wifi.conf` in that fo
 
 If it happens often, move the Echo closer to the router.
 
-## Unavailable although the Echo is on the Wi-Fi
+## Echo Dot unavailable in Home Assistant although it is on the Wi-Fi
 
 **Cause:** Home Assistant and the Echo no longer agree about the encryption. We saw this after the Echo had been off the Wi-Fi. The log of the Echo said that it refused a plaintext connection because it has a key.
 
@@ -174,7 +174,7 @@ If it happens often, move the Echo closer to the router.
 
 `setup.ps1 -StartAt assist` does this by itself if the Echo stays unavailable.
 
-## Invalid encryption key
+## Invalid encryption key for the Echo Dot in ESPHome
 
 **Cause:** the Echo was reset, or another Home Assistant gave it a key before.
 
@@ -182,7 +182,7 @@ If it happens often, move the Echo closer to the router.
 
 If that does not help, follow "Invalid encryption key" in the [README of echo-dot-assist](https://github.com/Gamer92000/echo-dot-assist#when-something-is-wrong).
 
-## It worked yesterday, and today it is silent
+## Echo Dot worked yesterday and is silent today
 
 **Cause and fix**, the most likely first:
 
@@ -192,7 +192,7 @@ If that does not help, follow "Invalid encryption key" in the [README of echo-do
 - **You reached the free limit of Gemini.** It starts again at midnight Pacific time.
 - **Your Claude credit is used up.**
 
-## You pay for Gemini but have no API key
+## Gemini subscription but no API key
 
 **Cause:** a subscription to the Gemini app does not include an API key. They are two different things.
 
@@ -210,13 +210,13 @@ Free or paid depends on the Google Cloud project that the key belongs to, not on
 
 Google says that some imported projects must be verified before they can use the free tier.
 
-## The assistant is called Gemini but gives simple answers
+## Assistant named Gemini gives only simple answers
 
 **Cause:** the name of an assistant is only a name. An assistant that is called "Gemini" is not connected to Gemini by that.
 
 **Fix:** open **Settings > Voice assistants**, click the assistant, and under **Conversation agent** choose **Google AI Conversation** or **Claude conversation**.
 
-## Claude knows no current news
+## Claude in Home Assistant knows no current news
 
 **Cause:** web search is off by default. Home Assistant also does not always tell the AI today's date, so Claude does not know what "today" is. We saw current news only after web search and web fetch were on and the instructions had the date in them.
 

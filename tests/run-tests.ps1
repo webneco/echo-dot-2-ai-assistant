@@ -89,6 +89,7 @@ $echo = '192.0.2.20'
 
 Write-Section 'Files'
 $allFiles = @(Get-ChildItem -LiteralPath $root -Recurse -File -Force | Where-Object { $_.FullName -notmatch '\\(\.git|\.state|upstream|downloads)\\' })
+$textFiles = @($allFiles | Where-Object { $_.Extension -ne '.png' })
 
 Test-Case 'every script parses without errors' {
     foreach ($file in $allFiles | Where-Object { $_.Extension -eq '.ps1' }) {
@@ -98,7 +99,7 @@ Test-Case 'every script parses without errors' {
     }
 }
 Test-Case 'files are plain ASCII, so there are no em dashes and PowerShell 5.1 reads them right' {
-    foreach ($file in $allFiles) {
+    foreach ($file in $textFiles) {
         $lineNumber = 0
         foreach ($line in [IO.File]::ReadAllLines($file.FullName, [Text.Encoding]::UTF8)) {
             $lineNumber++
@@ -107,7 +108,7 @@ Test-Case 'files are plain ASCII, so there are no em dashes and PowerShell 5.1 r
     }
 }
 Test-Case 'no private data: home IP addresses, MAC addresses, keys or user folders' {
-    foreach ($file in $allFiles) {
+    foreach ($file in $textFiles) {
         $text = [IO.File]::ReadAllText($file.FullName)
         if ($text -match '\b(192\.168|10\.\d{1,3})\.\d{1,3}\.\d{1,3}\b') { throw "$($file.Name): $($Matches[0])" }
         if ($text -match '\b([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b') { throw "$($file.Name) has a MAC address" }
@@ -126,7 +127,7 @@ Test-Case 'the project never runs adb and never automates the unlock' {
 
 Test-Case 'links inside the documents lead somewhere' {
     foreach ($file in $allFiles | Where-Object { $_.Extension -eq '.md' }) {
-        foreach ($link in [regex]::Matches([IO.File]::ReadAllText($file.FullName), '\]\((?<target>[^)\s]+)\)')) {
+        foreach ($link in [regex]::Matches([IO.File]::ReadAllText($file.FullName), '\]\((?<target>[^)\s]+)\)|\b(src|srcset|href)="(?<target>[^"\s]+)"')) {
             $target = $link.Groups['target'].Value
             if ($target -match '^https://') { continue }
             $path, $anchor = $target -split '#', 2
