@@ -1,0 +1,50 @@
+# Progress of setup.ps1 on this PC
+.state/
+
+# Secrets, keys and tokens
+secrets/
+keys/
+.env
+.env.*
+*.env
+*.key
+*.pem
+*.pfx
+*.p12
+*.token
+*token*.txt
+*apikey*
+*api_key*
+*credentials*
+adbkey*
+wifi.conf
+
+# Logs and dumps from a PC or an Echo
+logs/
+device-logs/
+*.log
+
+# Amazon firmware, device images and unlock files. Never commit these.
+firmware/
+*.bin
+*.img
+*.apk
+*.zip
+*.7z
+*.cab
+*.msi
+*.exe
+*.dll
+
+# Projects that are downloaded, not part of this one
+echo-dot-assist/
+firebreak/
+upstream/
+downloads/
+
+# Editors and Windows
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
